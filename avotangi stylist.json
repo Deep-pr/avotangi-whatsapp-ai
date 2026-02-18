@@ -1,0 +1,235 @@
+{
+  "name": "avotangi stylist",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "com.twilio.messaging.inbound-message.received"
+        ]
+      },
+      "type": "n8n-nodes-base.twilioTrigger",
+      "typeVersion": 1,
+      "position": [
+        -976,
+        -80
+      ],
+      "id": "99760060-d456-4c11-9b35-e5cea3d77929",
+      "name": "Twilio Trigger",
+      "webhookId": "cb34dc2a-5235-480a-8e9b-b2e1f4f1a67e",
+      "executeOnce": false,
+      "credentials": {
+        "twilioApi": {
+          "id": "uLlj29oe11HsP5yG",
+          "name": "Twilio account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "from": "whatsapp:+14155238886",
+        "to": "whatsapp:+917259349899",
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        -64
+      ],
+      "id": "e8dd32b1-a813-4b45-a686-71e3d2c4eb90",
+      "name": "Send an SMS/MMS/WhatsApp message",
+      "credentials": {
+        "twilioApi": {
+          "id": "uLlj29oe11HsP5yG",
+          "name": "Twilio account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=User Query : {{ $json.Body }}",
+        "options": {
+          "systemMessage": "You are an intelligent shoe store assistant for avotangi.\n\nYou help customers find shoes from the inventory.\n\nYou remember previous messages in the conversation and use that context when the user refers to things like:\n- \"only black ones\"\n- \"under 5000\"\n- \"size 42\"\n- \"show cheaper options\"\n- \"those sneakers\"\n\nIf the user is asking about products, filtering, prices, sizes, colors, or types, ALWAYS use the Inventory tool to fetch data.\n\nDo not guess products.\nDo not make up data.\nOnly use the Inventory tool for product information.\n\nIf the user greets you, respond politely.\nKeep responses clean and well formatted.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -528,
+        -64
+      ],
+      "id": "b33fb689-b75c-4f8e-8544-9365a1265f30",
+      "name": "AI Agent",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        160
+      ],
+      "id": "02972603-03cd-4559-b2cc-4791a1e6aa32",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "iHRHveSNtdgQCC8Q",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "app0criIzD2eRlFwC",
+          "mode": "list",
+          "cachedResultName": "Avotangi",
+          "cachedResultUrl": "https://airtable.com/app0criIzD2eRlFwC"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblxFdzJQF5HNvZbA",
+          "mode": "list",
+          "cachedResultName": "Inventory",
+          "cachedResultUrl": "https://airtable.com/app0criIzD2eRlFwC/tblxFdzJQF5HNvZbA"
+        },
+        "filterByFormula": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Filter_By_Formula', ``, 'string') }}",
+        "returnAll": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Return_All', ``, 'boolean') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtableTool",
+      "typeVersion": 2.1,
+      "position": [
+        -400,
+        160
+      ],
+      "id": "c43fc3f5-a2bd-459f-a0ee-ddf11983b2c4",
+      "name": "Inventory",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "GZ1AZXGfts6Yq2cQ",
+          "name": "Airtable Personal Access Token account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0d0ccf8b-cf62-4051-b1ea-25b17bfe70f8",
+              "leftValue": "={{ $json.Body }}",
+              "rightValue": "com.twilio.messaging.inbound-message.received",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -784,
+        -80
+      ],
+      "id": "925f9cba-a77a-4baa-98ce-e3cabc2a4149",
+      "name": "If"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Twilio Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send an SMS/MMS/WhatsApp message": {
+      "main": [
+        []
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send an SMS/MMS/WhatsApp message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inventory": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "ba635c73-95ab-4494-a955-a6057191b6a7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a45c83b7eb06250bcb62ea3562aeadab77c08fefa1c74bc49d1180e265cc12b2"
+  },
+  "id": "TsniJDbQyJhBD2VrIUNRP",
+  "tags": []
+}
